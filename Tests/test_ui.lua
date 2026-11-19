@@ -2,7 +2,13 @@ local H = ...
 
 local GUILD = "Test Guild"
 
-local FakeCommunities = H.FakeCommunities
+-- The guild window, whose OnHide is a method of its own that its XML calls
+-- by name (so addons hook it securely).
+local function FakeCommunities(client)
+    local frame = H.FakeCommunities(client)
+    rawset(frame, "OnHide", function() end)
+    return frame
+end
 
 
 local function ChildrenOf(client, parent)
@@ -204,7 +210,7 @@ H.check(not panel._shown and not guildTab._checked and communities.RosterTab._ch
 H.check(chatBar._shown, "and the chat's scroll bar comes back")
 H.check(list:GetAlpha() == 1 and communities.Chat:GetAlpha() == 1, "and Blizzard's view")
 guildTab._scripts.OnClick(guildTab)
-communities._scripts.OnHide(communities)
+communities:OnHide()
 H.check(not panel._shown and communities.RosterTab._checked, "closing the window closes it, Blizzard's tab selected again")
 guildTab._scripts.OnClick(guildTab)
 communities.GuildInfoTab:Hide()
@@ -236,7 +242,7 @@ communities.RosterTab:SetChecked(false)
 guildTab._scripts.OnClick(guildTab)
 H.eq(otherClosed, 1, "opening ours closes the other addon's panel")
 H.check(panel._shown, "and ours shows")
-communities._scripts.OnHide(communities)
+communities:OnHide()
 H.check(communities.RosterTab._checked, "closing the window selects the Blizzard tab the other addon remembered")
 -- Ours is open: the other addon takes over.
 guildTab._scripts.OnClick(guildTab)
