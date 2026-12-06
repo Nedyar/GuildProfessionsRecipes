@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.4 - Poisons left out
+
+- **Rogues' Poisons no longer show** in the Recipes & Orders tab, in the roster's Professions column or as a side tab of the recipe windows. In the roster it no longer takes the place of one of a rogue's five professions.
+
 ## 0.11.3 - Guild notes stay editable
 
 - **Changing a member's notes or rank from the guild roster is no longer blocked by the game because of this addon.** Closing the guild window ran the addon's code in the same step as the game's own windows closing, which could leave the roster marked as touched by an addon: the game then refused to change notes ("blocked from an action only available to the Blizzard UI") until the interface was reloaded. The addon now follows the window's closing in the way the game allows.

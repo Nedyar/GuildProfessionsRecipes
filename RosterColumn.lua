@@ -43,13 +43,20 @@ end
 
 -- What to show for a row's member: { sl, r, m, lk, k, native }, plus the
 -- member's GUID and record. Members without the addon get what the guild
--- roster itself knows: their two main professions.
+-- roster itself knows: their two main professions. The hidden ones
+-- (Data.HIDDEN_PROFESSIONS) are left out.
 local function MemberProfessions(memberInfo)
     local guid = ns.Plain(memberInfo.guid)
     local guild = ns.Data.CurrentGuild(false)
     local record = guid and guild and guild.members[guid]
     if ns.Data.IsShareable(record) then
-        return ns.Data.SortedProfessions(record), guid, record
+        local list = {}
+        for _, prof in ipairs(ns.Data.SortedProfessions(record)) do
+            if not ns.Data.HIDDEN_PROFESSIONS[prof.sl] then
+                list[#list + 1] = prof
+            end
+        end
+        return list, guid, record
     end
     local list = {}
     for i = 1, 2 do

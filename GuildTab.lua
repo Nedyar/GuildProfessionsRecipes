@@ -204,7 +204,7 @@ end
 
 -- The two sections: the fixed professions, by name in the client's
 -- language, and with the secondary ones any other recipe window the guild
--- has shared (rogues' Poisons...).
+-- has shared, except the hidden ones (Data.HIDDEN_PROFESSIONS).
 local function Sections(byLine)
     local primary, secondary, known = {}, {}, {}
     for _, profession in ipairs(PRIMARY) do
@@ -217,7 +217,7 @@ local function Sections(byLine)
     end
     local others = {}
     for skillLine, entry in pairs(byLine) do
-        if not known[skillLine] then
+        if not known[skillLine] and not ns.Data.HIDDEN_PROFESSIONS[skillLine] then
             others[#others + 1] = { sl = skillLine, spell = entry.lk }
         end
     end

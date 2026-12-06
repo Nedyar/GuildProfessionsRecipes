@@ -914,3 +914,90 @@ do
         print(w.errors[i])
     end
 end
+
+H.section("UI: rogues' Poisons left out")
+do
+    local w = H.NewWorld({ seed = 79, communities = FakeCommunities })
+    -- A rogue with six professions, Poisons third among them.
+    local rogue = w:NewClient("Rogue", { professions = {
+        { sl = 165, r = 50, m = 75, spell = 2108, hasRecipes = true },
+        { sl = 393, r = 50, m = 75, spell = 8613, hasRecipes = false },
+        { sl = 40, r = 50, m = 75, spell = 2842, hasRecipes = true },
+        { sl = 129, r = 50, m = 75, spell = 3273, hasRecipes = true },
+        { sl = 356, r = 50, m = 75, spell = 7620, hasRecipes = false },
+        { sl = 185, r = 50, m = 75, spell = 2550, hasRecipes = true },
+    } })
+    local carol = w:NewClient("Carol", { professions = { { sl = 171, r = 50, m = 75, spell = 2259, hasRecipes = true } } })
+    w:Login(rogue)
+    w:Login(carol)
+    w:RunFor(5)
+    for _, skillLine in ipairs({ 40, 165, 185 }) do
+        local recipes = skillLine == 40 and { 400, 401 } or { skillLine * 10 }
+        w:OpenProfession(rogue, skillLine, recipes, recipes)
+        w:RunFor(1)
+        w:CloseProfession(rogue)
+    end
+    w:RunFor(200)
+    local record = carol.ns.Data.CurrentGuild(false).members[rogue.guid]
+    H.check(record and type(record.p[40].k) == "table" and #record.p[40].k == 2, "the rogue's Poisons are still saved and shared")
+
+    local list = carol.env.CommunitiesFrame.MemberList
+    local rogueRow
+    for _, row in ipairs(list.rows) do
+        row:RefreshExpandedColumns()
+        if row.memberInfo.guid == rogue.guid then
+            rogueRow = row
+        end
+    end
+    local shown = {}
+    for _, button in ipairs(ChildrenOf(carol, rogueRow)[1].icons) do
+        if button._shown then
+            shown[#shown + 1] = button.prof.sl
+        end
+    end
+    H.eq(table.concat(shown, " "), "165 393 129 356 185", "the roster leaves Poisons out and shows the other five")
+
+    carol.env.COMMUNITIES_FRAME_DISPLAY_MODES = { CHAT = { "CommunitiesList", "MemberList", "Chat" }, ROSTER = { "CommunitiesList", "MemberList" } }
+    local guildTab = carol.env.GuildProfessionsRecipesGuildTab
+    guildTab._scripts.OnClick(guildTab)
+    local buttons, count = {}, 0
+    for _, child in ipairs(ChildrenOf(carol, carol.env.GuildProfessionsRecipesGuildPanel.Professions)) do
+        if child._type == "Button" and child._shown then
+            buttons[child.skillLine] = child
+            count = count + 1
+        end
+    end
+    H.check(buttons[40] == nil, "the Recipes & Orders tab leaves Poisons out")
+    H.eq(count, 12, "and shows the twelve professions")
+
+    -- The recipe windows: the rogue's, even when asked for Poisons, and the
+    -- guild's. The window is made the first time it opens.
+    carol.ns.Viewer.OpenMember(rogue.guid, 40)
+    local window = carol.env.GuildProfessionsRecipesViewer
+    local function SideTabs()
+        local lines = {}
+        for _, tab in ipairs(window.Tabs or {}) do
+            if tab._shown then
+                lines[#lines + 1] = tab.skillLine
+            end
+        end
+        table.sort(lines)
+        return table.concat(lines, " ")
+    end
+    local function Lists(recipeID)
+        for _, element in ipairs(window.ScrollBox._provider.elements) do
+            if element.recipeID == recipeID then
+                return true
+            end
+        end
+        return false
+    end
+    H.eq(SideTabs(), "165 185", "the rogue's recipe window leaves Poisons out")
+    H.check(Lists(1650) and not Lists(400), "and opens on another of the rogue's professions")
+    carol.ns.Viewer.OpenGuild(165)
+    H.eq(SideTabs(), "165 185", "so does the window of the guild's recipes")
+    H.eq(#w.errors, 0, "Poisons: no Lua errors")
+    for i = 1, math.min(#w.errors, 5) do
+        print(w.errors[i])
+    end
+end

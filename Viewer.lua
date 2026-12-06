@@ -409,23 +409,27 @@ local function CurrentProfession()
     return record and state.skillLine and record.p[state.skillLine]
 end
 
--- Professions of a record that have a recipe list, in display order.
+-- Professions of a record that have a recipe list, in display order,
+-- except the hidden ones (Data.HIDDEN_PROFESSIONS).
 local function ListedProfessions(record)
     local list = {}
     for _, prof in ipairs(ns.Data.SortedProfessions(record)) do
-        if type(prof.k) == "table" then
+        if type(prof.k) == "table" and not ns.Data.HIDDEN_PROFESSIONS[prof.sl] then
             list[#list + 1] = prof
         end
     end
     return list
 end
 
--- The guild's professions with shared recipes (Data.GuildRecipes), by name.
+-- The guild's professions with shared recipes (Data.GuildRecipes), by name,
+-- except the hidden ones.
 local function GuildProfessions(byLine)
     local list = {}
     for _, entry in pairs(byLine) do
-        entry.name = ns.ProfessionName(entry.sl, entry.lk)
-        list[#list + 1] = entry
+        if not ns.Data.HIDDEN_PROFESSIONS[entry.sl] then
+            entry.name = ns.ProfessionName(entry.sl, entry.lk)
+            list[#list + 1] = entry
+        end
     end
     table.sort(list, function(a, b)
         if a.name ~= b.name then

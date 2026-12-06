@@ -374,6 +374,11 @@ function Data.OwnState()
     return state
 end
 
+-- Skill lines the game lists among a character's professions that the
+-- roster, the Recipes & Orders tab and the recipe windows leave out:
+-- rogues' Poisons. They are still saved and shared like the others.
+Data.HIDDEN_PROFESSIONS = { [40] = true }
+
 -- A record's professions as a list ordered like the character sheet:
 -- { sl = skillLine, r, m, o, lk, k }.
 function Data.SortedProfessions(record)
