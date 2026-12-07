@@ -432,6 +432,22 @@ function Data.GuildRecipes(guild)
     return byLine
 end
 
+-- After a complete roster read (LibGuildSync's Data.Prune, which would keep
+-- them a month): the members no longer in the roster are deleted at once.
+-- Never our own record, which holds our orders.
+function Data.OnPrune(guild, present)
+    local removed = false
+    for guid in pairs(guild.members) do
+        if not present[guid] and guid ~= ns.playerGUID then
+            guild.members[guid] = nil
+            removed = true
+        end
+    end
+    if removed then
+        Data.Changed(guild)
+    end
+end
+
 -- The list of every recipe of a profession, as seen in a profession window
 -- by any character of this WoW account.
 function Data.Catalog(skillLine)

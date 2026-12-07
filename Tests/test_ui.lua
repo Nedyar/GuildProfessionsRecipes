@@ -1001,3 +1001,65 @@ do
         print(w.errors[i])
     end
 end
+
+H.section("UI: members who left")
+do
+    local w = H.NewWorld({ seed = 83 })
+    local alchemy = { 501, 502, 503 }
+    local carol = w:NewClient("Carol", { professions = { { sl = 185, r = 50, m = 75, spell = 2550, hasRecipes = true } } })
+    local dave = w:NewClient("Dave", { professions = { { sl = 171, r = 50, m = 75, spell = 2259, hasRecipes = true } } })
+    local erin = w:NewClient("Erin", { professions = { { sl = 171, r = 50, m = 75, spell = 2259, hasRecipes = true } } })
+    for _, client in ipairs({ carol, dave, erin }) do
+        w:Login(client)
+    end
+    w:RunFor(5)
+    w:OpenProfession(dave, 171, alchemy, { 501, 502 })
+    w:OpenProfession(erin, 171, alchemy, { 501 })
+    w:RunFor(1)
+    w:CloseProfession(dave)
+    w:CloseProfession(erin)
+    w:RunFor(200)
+    local ns = carol.ns
+    local function Guild()
+        return ns.Data.CurrentGuild(false)
+    end
+    local function Names(list)
+        local names = {}
+        for _, entry in ipairs(list or {}) do
+            names[#names + 1] = entry.name
+        end
+        return table.concat(names, ", ")
+    end
+
+    -- While Dave is in the guild.
+    ns.Viewer.OpenGuild(171, 501)
+    local window = carol.env.GuildProfessionsRecipesViewer
+    H.eq(Names(window.Detail.known), "Dave, Erin", "both alchemists know the recipe")
+    H.eq(#ns.Data.GuildRecipes(Guild())[171].k, 2, "the guild's Alchemy has Dave's recipe too")
+    ns.Viewer.OpenMember(dave.guid)
+    H.check(window._shown, "Dave's recipes open")
+
+    -- Dave leaves: his data is deleted at the next roster read.
+    w:Logout(dave)
+    w:RemoveMember(dave.key)
+    w:RosterChanged()
+    w:RunFor(150)
+    H.check(not ns.Roster.IsKnownGUID(dave.guid) and Guild().members[dave.guid] == nil, "Dave's data is deleted once he is out of the roster")
+    H.check(Guild().members[erin.guid] ~= nil and Guild().members[carol.guid] ~= nil, "the others' stays")
+    H.check(not window._shown, "his open recipe window closes")
+    ns.Viewer.OpenMember(dave.guid)
+    H.check(not window._shown, "and does not open again")
+    local entry = ns.Data.GuildRecipes(Guild())[171]
+    H.check(entry and entry.members == 1 and #entry.k == 1 and entry.k[1] == 501, "the guild's Alchemy counts only Erin and her recipe")
+    ns.Viewer.OpenGuild(171, 501)
+    H.eq(Names(window.Detail.known), "Erin", "only Erin knows the recipe now")
+    H.eq(Names(ns.Orders.Crafters(Guild(), 171, 501)), "Erin", "only Erin can get an order for it")
+    H.check(not ns.Orders.KnownByOthers(Guild(), 171, 502), "nobody left knows Dave's other recipe")
+    -- Even a roster without us never deletes our own record (our orders).
+    ns.Data.OnPrune(Guild(), {})
+    H.check(Guild().members[carol.guid] ~= nil and Guild().members[erin.guid] == nil, "our own record is never deleted")
+    H.eq(#w.errors, 0, "members who left: no Lua errors")
+    for i = 1, math.min(#w.errors, 5) do
+        print(w.errors[i])
+    end
+end

@@ -273,17 +273,16 @@ H.check(HasList(members[1], victim, 171, lists[7]), "a member cannot announce so
 H.section("Sync: members who leave")
 local leaver = members[8]
 world:Logout(leaver)
+H.check(RecordOf(members[1], leaver) ~= nil, "a member's data is kept while they are in the roster")
 world:RemoveMember(leaver.key)
-world:RunFor(10)
-H.check(RecordOf(members[1], leaver) ~= nil, "a member who just left is kept for a while")
-world.base = world.base + 31 * 86400
 for _, client in ipairs(members) do
     if client.loggedIn then
         world:FireEvent(client, "GUILD_ROSTER_UPDATE", true)
     end
 end
 world:RunFor(5)
-H.eq(RecordOf(members[1], leaver), nil, "after a month away they are dropped")
+H.eq(RecordOf(members[1], leaver), nil, "once out of the roster, it is dropped at the next roster read")
+H.check(RecordOf(members[1], members[1]) ~= nil and RecordOf(members[1], members[2]) ~= nil, "the others' stays")
 ReportErrors(world, "wave")
 
 -- A large guild ------------------------------------------------------------------------

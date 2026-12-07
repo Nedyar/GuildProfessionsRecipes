@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.5 - Members who left are deleted
+
+- **The data of members who leave the guild is deleted as soon as the roster no longer lists them**, instead of a month later. They no longer show in the Recipes & Orders tab, in the guild's recipes, in the list of who knows a recipe or among the crafters an order can be directed to, and their open recipe window closes.
+
 ## 0.11.4 - Poisons left out
 
 - **Rogues' Poisons no longer show** in the Recipes & Orders tab, in the roster's Professions column or as a side tab of the recipe windows. In the roster it no longer takes the place of one of a rogue's five professions.

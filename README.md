@@ -175,8 +175,9 @@ every client turns them into names in its own language.
   wait in a queue and go out when allowed.
 - **Who wins.** Only a member can change their own data, and each change is
   stamped with a time. Every client keeps the newest copy of each member, so
-  all clients end up with the same data. Members who leave the guild are
-  dropped after 30 days.
+  all clients end up with the same data. The data of members who leave the
+  guild is dropped as soon as a complete read of the roster no longer lists
+  them.
 - **Crafting orders.** An order is kept in its requester's data, and each
   crafter's answer (accepted, declined, released, materials received,
   completed, how many items they delivered and how much of the tip they
